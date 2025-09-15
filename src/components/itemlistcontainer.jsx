@@ -1,14 +1,18 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { getProducts } from '../data/products';
+import ItemList from './itemList';
 
-const ItemListContainer = ({ productos }) => {
+const ItemListContainer = () => {
+  const [items, setItems] = useState([]);
+
+  useEffect(() => {
+    getProducts().then(data => setItems(data));
+  }, []);
+
   return (
     <section>
-      <h2 className='bienvenido'>{productos}</h2>
-      <div className='productos'>
-      <p>Paleta royal padel</p>
-      <p>Paleta bullpadel</p>
-      <p>Paleta Nox</p>
-      </div>
+      <h2 className='bienvenido'>Catálogo de Productos</h2>
+      <ItemList items={items} />
     </section>
   );
 };

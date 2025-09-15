@@ -1,17 +1,24 @@
 import React, { useState } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import NavBar from './components/navbar';
 import ItemListContainer from './components/itemlistcontainer';
+import ItemDetailContainer from './components/itemDetailContainer';
 import './App.css';
 
 function App() {
-  const[user,setUser]=useState('Tomas')
-
+  const [user] = useState('Tomas');
 
   return (
     <div style={{ paddingTop: '80px' }}>
-      <h2 className='bienvenido'>!Bienvenido {user} a VirtualPadelStore¡</h2>
+      <h2 className='bienvenido'>¡Bienvenido {user} a VirtualPadelStore!</h2>
       <NavBar />
-      <ItemListContainer productos="" />
+      
+      <Routes>
+        <Route path="/" element={<ItemListContainer />} />
+        <Route path="/productos" element={<ItemListContainer />} />
+        <Route path="/producto/:id" element={<ItemDetailContainer />} />
+        <Route path="/contacto" element={<h2>Página de Contacto</h2>} />
+      </Routes>
     </div>
   );
 }
