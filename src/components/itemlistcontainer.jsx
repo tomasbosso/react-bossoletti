@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { getProducts } from '../data/products';
-import ItemList from './itemList';
+import ItemList from './ItemList';
 
 const ItemListContainer = () => {
   const [items, setItems] = useState([]);

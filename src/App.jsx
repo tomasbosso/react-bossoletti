@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import NavBar from './components/navbar';
-import ItemListContainer from './components/itemlistcontainer';
-import ItemDetailContainer from './components/itemDetailContainer';
+import NavBar from './components/NavBar'; // si ya lo tenés creado
+import ItemListContainer from './components/ItemListContainer';
+import ItemDetailContainer from './components/ItemDetailContainer';
 import './App.css';
 
 function App() {
