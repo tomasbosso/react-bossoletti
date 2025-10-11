@@ -11,9 +11,9 @@ const NavBar = () => {
 
       <div style={{ display:'flex', gap: 16, alignItems:'center' }}>
         <Link to="/productos">Catálogo</Link>
-        <Link to="/categoria/paletas">Paletas</Link>
+        <Link to="/categoria/paleta">Paletas</Link>
         <Link to="/categoria/accesorios">Accesorios</Link>
-        <Link to="/contacto">Contacto</Link>
+        <Link to="/categoria/indumentaria">Indumentaria</Link>
         <CartWidget />
       </div>
     </nav>
