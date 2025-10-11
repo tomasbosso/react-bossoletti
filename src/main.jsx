@@ -4,9 +4,9 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 
+// Firebase
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-
 
 const firebaseConfig = {
   apiKey: "AIzaSyAweVkKTVbEF-pmGgoycDmAvZY4KT1ox3A",
@@ -18,9 +18,8 @@ const firebaseConfig = {
   measurementId: "G-LS3WL9RSBD"
 };
 
-// Inicializa Firebase y exporta Firestore
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+export const db = getFirestore(app); // export DB para usar en otros módulos
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

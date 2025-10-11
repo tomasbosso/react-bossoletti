@@ -1,13 +1,27 @@
-# React + Vite
+# VirtualPadelStore - Frontend (React + Firestore)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Resumen
+Single Page Application (SPA) de e-commerce desarrollada con React y Vite. Consume Firestore para obtener los productos y para guardar las órdenes generadas en el checkout. Implementa carrito de compras mediante Context, rutas con React Router, y componentes separados en contenedores y de presentación.
 
-Currently, two official plugins are available:
+## Características
+- Listado dinámico de productos desde Firestore.
+- Vista detalle por producto.
+- Componente `ItemCount` para seleccionar cantidad (validaciones: mínimo 1, máximo stock).
+- Oculta `ItemCount` tras agregar el producto al carrito.
+- Navegación SPA con React Router (catálogo, categorías, detalle, carrito, checkout).
+- Carrito gestionado por Context API (add, remove, clear, total).
+- `CartWidget` muestra cantidad total de unidades.
+- Generación de orden en Firestore al confirmar compra (colección `orders`).
+- Mensajes condicionales y loaders (producto sin stock, carrito vacío, etc.).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Estructura de carpetas
 
-## Expanding the ESLint configuration
+## Pasos para correr
+1. Clonar / copiar proyecto.
+2. `npm install`
+3. Configurar credenciales de Firebase en `src/main.jsx`.
+4. Ejecutar `npm run dev`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-# react-bossoletti
+## Notas
+- La colección de productos está configurada como `Productos` (P mayúscula). Si tu colección se llama `productos`, cambialo en `src/data/products.js`.
+- Al confirmar la compra se crea un documento en `orders` que registra `buyer`, `items`, `total` y `date`.
