@@ -1,87 +1,87 @@
 import React, { useState } from 'react';
+import { collection, addDoc, doc, updateDoc, getDoc } from 'firebase/firestore';
+import { db } from '../main';
 import { useCart } from '../context/CartContext';
-import { createOrder } from '../data/products';
 import { useNavigate } from 'react-router-dom';
 
 const Checkout = () => {
-  const { cartItems, getTotal, clearCart } = useCart();
-  const [buyer, setBuyer] = useState({ name:'', email:'', phone:'' });
-  const [loading, setLoading] = useState(false);
+  const { cart, totalPrice, clearCart } = useCart();
+  const [buyer, setBuyer] = useState({ name: '', email: '', phone: '' });
   const [orderId, setOrderId] = useState(null);
-  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  if (!cartItems || cartItems.length === 0) {
-    return (
-      <div style={{ padding: 20 }}>
-        <h2>Checkout</h2>
-        <p>Carrito vacío. No se puede finalizar la compra.</p>
-        <button onClick={() => navigate('/productos')}>Ir al catálogo</button>
-      </div>
-    );
-  }
-
-  const handleChange = (e) => setBuyer(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  const handleInputChange = (e) => {
+    setBuyer({ ...buyer, [e.target.name]: e.target.value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(null);
-
-    if (!buyer.name || !buyer.email || !buyer.phone) {
-      setError('Completá todos los campos del comprador.');
-      return;
-    }
-
-    const order = {
-      buyer,
-      items: cartItems.map(i => ({ id: i.id, title: i.title, price: i.price, quantity: i.quantity })),
-      total: getTotal(),
-      date: new Date().toISOString()
-    };
-
     setLoading(true);
+
     try {
-      const id = await createOrder(order);
-      setOrderId(id);
+      // Crear la orden
+      const order = {
+        buyer,
+        items: cart,
+        total: totalPrice,
+        date: new Date(),
+      };
+
+      const docRef = await addDoc(collection(db, 'orders'), order);
+      setOrderId(docRef.id);
+
+      // Actualizar stock de cada producto
+      for (const item of cart) {
+        const productRef = doc(db, 'Productos', item.id);
+        const productSnap = await getDoc(productRef);
+
+        if (productSnap.exists()) {
+          const newStock = productSnap.data().stock - item.quantity;
+          await updateDoc(productRef, { stock: newStock });
+        }
+      }
+
       clearCart();
-    } catch (err) {
-      console.error(err);
-      setError('Error generando la orden. Intentá nuevamente.');
+    } catch (error) {
+      console.error('Error al crear la orden: ', error);
     } finally {
       setLoading(false);
     }
   };
 
+  if (loading) {
+    return <h2 style={{ textAlign: 'center' }}>Procesando compra...</h2>;
+  }
+
+  if (orderId) {
+    return (
+      <div style={{ textAlign: 'center', marginTop: '40px' }}>
+        <h2>✅ ¡Compra finalizada con éxito!</h2>
+        <p>Tu ID de orden es: <strong>{orderId}</strong></p>
+        <button onClick={() => navigate('/')}>Volver al inicio</button>
+      </div>
+    );
+  }
+
   return (
-    <div style={{ padding: 20 }}>
-      <h2>Checkout</h2>
-
-      {loading && <p>Generando orden...</p>}
-
-      {!orderId ? (
-        <>
-          <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', maxWidth:400, gap:8 }}>
-            <input name="name" placeholder="Nombre" value={buyer.name} onChange={handleChange} />
-            <input name="email" placeholder="Email" value={buyer.email} onChange={handleChange} />
-            <input name="phone" placeholder="Teléfono" value={buyer.phone} onChange={handleChange} />
-            {error && <p style={{ color:'red' }}>{error}</p>}
-
-            <h3>Resumen</h3>
-            <ul>
-              {cartItems.map(i => <li key={i.id}>{i.title} x {i.quantity} — ${i.price * i.quantity}</li>)}
-            </ul>
-            <p>Total: ${getTotal()}</p>
-
-            <button type="submit" disabled={loading}>Confirmar compra</button>
-          </form>
-        </>
-      ) : (
+    <div style={{ textAlign: 'center', marginTop: '40px' }}>
+      <h2>🧾 Finalizar compra</h2>
+      <form onSubmit={handleSubmit} style={{ display: 'inline-block', textAlign: 'left', marginTop: '20px' }}>
         <div>
-          <h3>¡Gracias! Tu orden fue generada.</h3>
-          <p>ID de la orden: <strong>{orderId}</strong></p>
-          <button onClick={() => navigate('/')}>Volver al inicio</button>
+          <label>Nombre:</label>
+          <input type="text" name="name" value={buyer.name} onChange={handleInputChange} required />
         </div>
-      )}
+        <div>
+          <label>Email:</label>
+          <input type="email" name="email" value={buyer.email} onChange={handleInputChange} required />
+        </div>
+        <div>
+          <label>Teléfono:</label>
+          <input type="text" name="phone" value={buyer.phone} onChange={handleInputChange} required />
+        </div>
+        <button type="submit" style={{ marginTop: '20px' }}>Confirmar compra</button>
+      </form>
     </div>
   );
 };

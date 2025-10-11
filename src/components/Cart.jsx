@@ -1,54 +1,39 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { Link, useNavigate } from 'react-router-dom';
 
 const Cart = () => {
-  const { cartItems, removeItem, clearCart, getTotal } = useCart();
-  const navigate = useNavigate();
+  const { cart, removeFromCart, clearCart, totalPrice } = useCart();
 
-  if (!cartItems || cartItems.length === 0) {
+  if (cart.length === 0) {
     return (
-      <div style={{ padding: 20 }}>
-        <h2>Carrito</h2>
-        <p>El carrito está vacío.</p>
-        <Link to="/productos"><button>Ir al catálogo</button></Link>
+      <div style={{ textAlign: 'center', marginTop: '40px' }}>
+        <h2>🛒 Tu carrito está vacío</h2>
+        <Link to="/">Volver al catálogo</Link>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: 20 }}>
-      <h2>Carrito</h2>
-      <table style={{ width: '100%', borderCollapse:'collapse' }}>
-        <thead>
-          <tr>
-            <th style={{ textAlign:'left' }}>Producto</th>
-            <th>Cantidad</th>
-            <th>Precio unit.</th>
-            <th>Subtotal</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {cartItems.map(item => (
-            <tr key={item.id}>
-              <td>{item.title}</td>
-              <td>{item.quantity}</td>
-              <td>${item.price}</td>
-              <td>${item.price * item.quantity}</td>
-              <td><button onClick={() => removeItem(item.id)}>Quitar</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <h3>Total: ${getTotal()}</h3>
-
-      <div style={{ display:'flex', gap:10 }}>
-        <button onClick={() => navigate('/checkout')}>Finalizar compra</button>
-        <button onClick={clearCart}>Vaciar carrito</button>
-        <Link to="/productos"><button>Seguir comprando</button></Link>
+    <div style={{ padding: '20px' }}>
+      <h2>🛍️ Carrito de Compras</h2>
+      <div>
+        {cart.map(item => (
+          <div key={item.id} style={{ borderBottom: '1px solid #ccc', padding: '10px' }}>
+            <h3>{item.title}</h3>
+            <p>Cantidad: {item.quantity}</p>
+            <p>Precio unidad: ${item.price}</p>
+            <p>Subtotal: ${item.price * item.quantity}</p>
+            <button onClick={() => removeFromCart(item.id)}>Eliminar</button>
+          </div>
+        ))}
       </div>
+
+      <h3>Total: ${totalPrice}</h3>
+      <button onClick={clearCart} style={{ marginRight: '10px' }}>Vaciar carrito</button>
+      <Link to="/checkout">
+        <button>Finalizar compra</button>
+      </Link>
     </div>
   );
 };

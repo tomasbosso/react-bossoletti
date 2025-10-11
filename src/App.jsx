@@ -13,10 +13,14 @@ function App() {
 
   return (
     <CartProvider>
-      <div style={{ paddingTop: '80px' }}>
-        <h2 className='bienvenido'>¡Bienvenido {user} a VirtualPadelStore!</h2>
+      {/* Encabezado con bienvenida */}
+      <div style={{ paddingTop: '80px', textAlign: 'center' }}>
+        <h2 className="bienvenido">¡Bienvenido {user} a VirtualPadelStore!</h2>
+
+        {/* Barra de navegación */}
         <NavBar />
-        
+
+        {/* Rutas principales */}
         <Routes>
           <Route path="/" element={<ItemListContainer />} />
           <Route path="/productos" element={<ItemListContainer />} />
@@ -25,6 +29,7 @@ function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/contacto" element={<h2>Página de Contacto</h2>} />
+          <Route path="*" element={<h2>Página no encontrada</h2>} />
         </Routes>
       </div>
     </CartProvider>
